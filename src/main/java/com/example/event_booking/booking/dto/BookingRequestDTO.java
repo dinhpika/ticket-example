@@ -28,16 +28,13 @@ public class BookingRequestDTO {
     @Valid // Kích hoạt bộ lọc Validation cho từng dòng vé bên trong mảng
     private List<ItemRequest> items;
 
-    // --- Class nội bộ đại diện cho từng dòng chọn vé ---
     @Getter
     @Setter
     public static class ItemRequest {
-        
-        @NotNull(message = "ID loại vé không được để trống")
+        @NotNull(message = "Ticket Type ID không được để trống")
         private Long ticketTypeId;
 
-        @NotNull(message = "Số lượng vé không được để trống")
-        @Min(value = 1, message = "Số lượng vé đặt tối thiểu phải là 1")
-        private Integer quantity;
+        @Min(value = 1, message = "Số lượng vé đặt ít nhất phải là 1")
+        private int quantity;
     }
 }
