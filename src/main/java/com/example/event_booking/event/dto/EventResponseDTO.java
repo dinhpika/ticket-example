@@ -1,12 +1,12 @@
 package com.example.event_booking.event.dto;
 
+import lombok.*;
 import java.time.Instant;
 
-import lombok.Getter;
-import lombok.Setter;
-
-@Getter
-@Setter
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class EventResponseDTO {
     private Long id;
     private String title;

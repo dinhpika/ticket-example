@@ -1,27 +1,19 @@
 package com.example.event_booking.ticket;
 
-import java.math.BigDecimal;
-
 import com.example.event_booking.event.Event;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
-import lombok.Getter;
-import lombok.Setter;
+import jakarta.persistence.*;
+import lombok.*;
+import java.math.BigDecimal;
 
 @Entity
 @Table(name = "ticket_types")
 @Getter
 @Setter
-
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class TicketType {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -31,15 +23,14 @@ public class TicketType {
     private Event event;
 
     @Column(nullable = false)
-    private String name;
+    private String name; 
 
-    @Column(nullable = false)
+    @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
-    @Column(nullable = false)
-    private Integer totalQuantity;
+    @Column(name = "total_quantity", nullable = false)
+    private int totalQuantity;
 
-    @Column(nullable = false, columnDefinition = "integer default 0")
-    private Integer soldQuantity = 0;
-
+    @Column(name = "sold_quantity", nullable = false)
+    private int soldQuantity;
 }

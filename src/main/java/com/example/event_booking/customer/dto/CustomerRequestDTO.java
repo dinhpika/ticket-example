@@ -1,17 +1,19 @@
 package com.example.event_booking.customer.dto;
 
-
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import lombok.*;
 
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class CustomerRequestDTO {
-    @NotBlank(message = "Tên người dùng không được để trống")
-    @Size(min = 5, max = 100, message = "Tên người dùng phải từ 5 đến 100 ký tự")
+
+    @NotBlank(message = "Tên khách hàng (name) là bắt buộc và không được để trống")
     private String name;
 
-    @NotBlank(message = "Email không được để trống")
+    @NotBlank(message = "Địa chỉ email là bắt buộc và không được để trống")
     @Email(message = "Định dạng email không hợp lệ")
-    @Size(max = 100, message = "Email không vượt quá 100 ký tự")
     private String email;
 }

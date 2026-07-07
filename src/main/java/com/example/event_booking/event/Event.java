@@ -1,26 +1,22 @@
 package com.example.event_booking.event;
 
+import jakarta.persistence.*;
+import lombok.*;
 import java.time.Instant;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import lombok.Getter;
-import lombok.Setter;
 
 @Entity
 @Table(name = "events")
 @Getter
 @Setter
-
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class Event {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    
+
     @Column(nullable = false)
     private String title;
 
@@ -28,15 +24,14 @@ public class Event {
     private String description;
 
     @Column(nullable = false)
-    private String category;
+    private String category; 
 
     @Column(nullable = false)
     private String venue;
 
-    @Column(nullable = false)
+    @Column(name = "start_time", nullable = false)
     private Instant startTime;
 
     @Column(nullable = false)
     private String organizer;
 }
-

@@ -1,27 +1,28 @@
 package com.example.event_booking.booking.dto;
 
-import com.example.event_booking.booking.Status;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
-@Getter
-@Setter
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class BookingResponseDTO {
     private Long id;
     private String reference;
-    private String customerName;
-    private String customerEmail;
-    private Status status;
+    private Long customerId;
+    private String status;
     private BigDecimal totalAmount;
     private Instant createdAt;
-    private List<BookingItemResponse> items;
+    private List<ItemResponse> items;
 
-    @Getter
-    @Setter
-    public static class BookingItemResponse {
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class ItemResponse {
         private Long ticketTypeId;
         private String ticketTypeName;
         private int quantity;
