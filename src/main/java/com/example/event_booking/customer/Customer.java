@@ -23,7 +23,7 @@ public class Customer {
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false, unique = true) // Email không được trùng lặp hệ thống
+    @Column(nullable = false, unique = true) 
     private String email;
 
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)

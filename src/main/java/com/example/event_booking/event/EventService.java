@@ -13,5 +13,8 @@ public interface EventService {
     
     EventResponseDTO getEventById(Long id);
     
-    Page<EventMinifiedInfo> getMinifiedEvents(String category, String venue, Instant startTime, Pageable pageable);
+    // Thay đổi cấu trúc nhận vào khoảng thời gian startRange -> endRange
+    Page<EventMinifiedInfo> searchEvents(String keyword, Instant startRange, Instant endRange, Pageable pageable);
+    
+    Page<EventMinifiedInfo> getEventsByCategoryForSeo(String category, Pageable pageable);
 }

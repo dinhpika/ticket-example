@@ -33,4 +33,7 @@ public class TicketType {
 
     @Column(name = "sold_quantity", nullable = false)
     private int soldQuantity;
+
+    @Column(name = "color_hex", length = 7)
+    private String colorHex;
 }

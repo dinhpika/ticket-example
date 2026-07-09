@@ -22,7 +22,7 @@ public class Booking {
     private Long id;
 
     @Column(nullable = false, unique = true)
-    private String reference; // Mã booking độc nhất gửi cho khách (e.g., BK-171982)
+    private String reference; 
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", nullable = false)
@@ -30,7 +30,7 @@ public class Booking {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private BookingStatus status; // PENDING, PAID, CONFIRMED, CANCELLED
+    private BookingStatus status; 
 
     @Column(name = "total_amount", nullable = false, precision = 10, scale = 2)
     private BigDecimal totalAmount;
@@ -42,7 +42,6 @@ public class Booking {
     @Builder.Default
     private List<BookingItem> items = new ArrayList<>();
 
-    // Helper method để thêm item đồng bộ 2 chiều entity
     public void addItem(BookingItem item) {
         items.add(item);
         item.setBooking(this);

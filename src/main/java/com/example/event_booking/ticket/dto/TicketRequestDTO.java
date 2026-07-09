@@ -14,8 +14,7 @@ import java.math.BigDecimal;
 @Builder
 public class TicketRequestDTO {
 
-    @NotNull(message = "ID của sự kiện (eventId) không được để null")
-    private Long eventId;
+    private Long eventId; // Sẽ được tự động map từ Path Variable trên URL vào
 
     @NotBlank(message = "Tên loại vé (name) là bắt buộc và không được để trống")
     private String name;
@@ -26,4 +25,6 @@ public class TicketRequestDTO {
 
     @Min(value = 1, message = "Tổng số lượng vé phát hành (totalQuantity) phải tối thiểu là 1")
     private int totalQuantity;
+
+    private String colorHex; // Mã màu dạng #HEX từ FE gửi lên (e.g., #FF0000)
 }

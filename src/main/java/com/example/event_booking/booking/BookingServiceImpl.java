@@ -4,6 +4,7 @@ import com.example.event_booking.booking.dto.BookingRequestDTO;
 import com.example.event_booking.booking.dto.BookingResponseDTO;
 import com.example.event_booking.customer.Customer;
 import com.example.event_booking.customer.CustomerRepository;
+import com.example.event_booking.report.PdfReportService;
 import com.example.event_booking.ticket.TicketType;
 import com.example.event_booking.ticket.TicketRepository;
 import com.example.event_booking.ticket.TicketService;
@@ -11,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -24,16 +26,15 @@ public class BookingServiceImpl implements BookingService {
     private final BookingRepository bookingRepository;
     private final CustomerRepository customerRepository;
     private final TicketRepository ticketRepository;
-    private final TicketService ticketService; // Gọi qua Interface để tận dụng Pessimistic Lock luồng trừ kho
+    private final TicketService ticketService;
+    private final PdfReportService pdfReportService; // Kèm cặp với module Report mới
 
     @Override
     @Transactional
     public BookingResponseDTO createBooking(BookingRequestDTO dto) {
-        // 1. Xác thực thông tin Khách hàng
         Customer customer = customerRepository.findById(dto.getCustomerId())
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy khách hàng với ID: " + dto.getCustomerId()));
 
-        // 2. Khởi tạo thực thể Booking tạm thời (PENDING)
         Booking booking = Booking.builder()
                 .reference("BK-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase())
                 .customer(customer)
@@ -44,12 +45,9 @@ public class BookingServiceImpl implements BookingService {
 
         BigDecimal totalAmount = BigDecimal.ZERO;
 
-        // 3. Quét danh sách vé yêu cầu mua, kích hoạt trừ kho an toàn
         for (BookingRequestDTO.ItemRequest itemReq : dto.getItems()) {
-            // Gọi qua TicketService có chứa lệnh Pessimistic Lock để bảo vệ dòng dữ liệu
             ticketService.reserveTickets(itemReq.getTicketTypeId(), itemReq.getQuantity());
 
-            // Tìm thông tin vé (lúc này dòng vé đã được update an toàn) để tính tổng tiền đơn hàng
             TicketType ticketType = ticketRepository.findById(itemReq.getTicketTypeId()).get();
             
             BigDecimal itemTotal = ticketType.getPrice().multiply(BigDecimal.valueOf(itemReq.getQuantity()));
@@ -79,7 +77,6 @@ public class BookingServiceImpl implements BookingService {
             throw new RuntimeException("Đơn hàng này không ở trạng thái chờ thanh toán!");
         }
 
-        // Chuyển dịch trạng thái theo kịch bản: PENDING -> PAID -> CONFIRMED
         booking.setStatus(BookingStatus.CONFIRMED); 
         return convertToResponseDTO(bookingRepository.save(booking));
     }
@@ -94,11 +91,9 @@ public class BookingServiceImpl implements BookingService {
             throw new RuntimeException("Đơn hàng này đã được hủy trước đó!");
         }
 
-        // Nếu hủy đơn khi đang giữ chỗ (PENDING hoặc CONFIRMED), thực hiện trả lại số lượng vé vào kho
         if (booking.getStatus() == BookingStatus.PENDING || booking.getStatus() == BookingStatus.CONFIRMED) {
             for (BookingItem item : booking.getItems()) {
                 TicketType ticketType = item.getTicketType();
-                // Hoàn lại số lượng vé đã chiếm dụng
                 ticketType.setSoldQuantity(ticketType.getSoldQuantity() - item.getQuantity());
                 ticketRepository.save(ticketType);
             }
@@ -117,6 +112,14 @@ public class BookingServiceImpl implements BookingService {
         return bookingRepository.findByCustomerId(customerId).stream()
                 .map(this::convertToResponseDTO)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ByteArrayInputStream getBookingPdfConfirmation(Long bookingId, String currency) {
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy hóa đơn với ID: " + bookingId));
+        return pdfReportService.generateBookingConfirmationPdf(convertToResponseDTO(booking), currency);
     }
 
     private BookingResponseDTO convertToResponseDTO(Booking booking) {

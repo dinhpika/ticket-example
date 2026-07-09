@@ -10,8 +10,7 @@ import lombok.*;
 @Builder
 public class CustomerRequestDTO {
 
-    @NotBlank(message = "Tên khách hàng (name) là bắt buộc và không được để trống")
-    private String name;
+    private String name; // Khách mua vé ẩn danh có thể để trống trường này lúc checkout
 
     @NotBlank(message = "Địa chỉ email là bắt buộc và không được để trống")
     @Email(message = "Định dạng email không hợp lệ")

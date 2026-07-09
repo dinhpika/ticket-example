@@ -22,26 +22,33 @@ public class EventController {
 
     private final EventService eventService;
 
-    // POST /api/events: Tạo sự kiện mới sử dụng EventRequestDTO
     @PostMapping
     public ResponseEntity<EventResponseDTO> createEvent(@Valid @RequestBody EventRequestDTO dto) {
         EventResponseDTO response = eventService.createEvent(dto);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
-    // GET /api/events: Lấy danh sách rút gọn tối ưu hiệu năng kèm bộ lọc phân trang
+    // GET /api/events: Hỗ trợ tìm kiếm không dấu + bộ lọc khoảng thời gian A -> B
     @GetMapping
-    public ResponseEntity<Page<EventMinifiedInfo>> getAllEvents(
-            @RequestParam(required = false) String category,
-            @RequestParam(required = false) String venue,
-            @RequestParam(required = false) Instant startTime,
+    public ResponseEntity<Page<EventMinifiedInfo>> searchEvents(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Instant startRange, // Ngày bắt đầu khoảng lọc
+            @RequestParam(required = false) Instant endRange,   // Ngày kết thúc khoảng lọc
             @PageableDefault(size = 10) Pageable pageable) {
         
-        Page<EventMinifiedInfo> events = eventService.getMinifiedEvents(category, venue, startTime, pageable);
+        Page<EventMinifiedInfo> events = eventService.searchEvents(keyword, startRange, endRange, pageable);
         return ResponseEntity.ok(events);
     }
 
-    // GET /api/events/{id}: Chi tiết một sự kiện đầy đủ các cột
+    @GetMapping("/category/{categoryName}")
+    public ResponseEntity<Page<EventMinifiedInfo>> getEventsByCategory(
+            @PathVariable String categoryName,
+            @PageableDefault(size = 12) Pageable pageable) {
+        
+        Page<EventMinifiedInfo> events = eventService.getEventsByCategoryForSeo(categoryName, pageable);
+        return ResponseEntity.ok(events);
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<EventResponseDTO> getEventById(@PathVariable Long id) {
         EventResponseDTO response = eventService.getEventById(id);

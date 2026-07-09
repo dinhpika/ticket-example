@@ -30,5 +30,5 @@ public class BookingItem {
     private int quantity;
 
     @Column(name = "unit_price", nullable = false, precision = 10, scale = 2)
-    private BigDecimal unitPrice; // Lưu giá vé tại thời điểm mua phòng hờ sau này đổi giá
+    private BigDecimal unitPrice; 
 }

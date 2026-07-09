@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 @Service
 @RequiredArgsConstructor
@@ -20,10 +21,12 @@ public class EventServiceImpl implements EventService {
     @Override
     @Transactional
     public EventResponseDTO createEvent(EventRequestDTO dto) {
+        String normalizedCategory = dto.getCategory() != null ? dto.getCategory().trim().toUpperCase() : null;
+
         Event event = Event.builder()
                 .title(dto.getTitle())
                 .description(dto.getDescription())
-                .category(dto.getCategory())
+                .category(normalizedCategory)
                 .venue(dto.getVenue())
                 .startTime(dto.getStartTime())
                 .organizer(dto.getOrganizer())
@@ -43,8 +46,20 @@ public class EventServiceImpl implements EventService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<EventMinifiedInfo> getMinifiedEvents(String category, String venue, Instant startTime, Pageable pageable) {
-        return eventRepository.searchMinifiedEvents(category, venue, startTime, pageable);
+    public Page<EventMinifiedInfo> searchEvents(String keyword, Instant startRange, Instant endRange, Pageable pageable) {
+        // Tính toán mốc thời gian an toàn: Hiện tại + 15 phút
+        Instant minAllowedTime = Instant.now().plus(15, ChronoUnit.MINUTES);
+        
+        return eventRepository.searchEventsAdvanced(keyword, startRange, endRange, minAllowedTime, pageable);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<EventMinifiedInfo> getEventsByCategoryForSeo(String category, Pageable pageable) {
+        String normalizedCategory = category != null ? category.trim().toUpperCase() : "";
+        Instant minAllowedTime = Instant.now().plus(15, ChronoUnit.MINUTES);
+        
+        return eventRepository.findByCategoryForSeo(normalizedCategory, minAllowedTime, pageable);
     }
 
     private EventResponseDTO convertToResponseDTO(Event event) {

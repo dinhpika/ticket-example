@@ -12,23 +12,27 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/tickets")
+@RequestMapping("/api/events/{eventId}/tickets")
 @RequiredArgsConstructor
 public class TicketController {
 
     private final TicketService ticketService;
 
-    // POST /api/tickets: Định cấu hình hạng vé mới cho sự kiện [cite: 84]
+    // 1. POST /api/events/{eventId}/tickets: Tạo hạng vé lồng trực tiếp trong Event
     @PostMapping
-    public ResponseEntity<String> createTicketType(@Valid @RequestBody TicketRequestDTO dto) {
+    public ResponseEntity<String> createTicketType(
+            @PathVariable Long eventId, 
+            @Valid @RequestBody TicketRequestDTO dto) {
+        
+        dto.setEventId(eventId); // Ép cứng ID sự kiện từ URL gán thẳng vào DTO để tăng tính bảo mật
         ticketService.createTicketType(dto);
-        return new ResponseEntity<>("Tạo hạng vé thành công!", HttpStatus.CREATED);
+        return new ResponseEntity<>("Tạo hạng vé cho sự kiện thành công!", HttpStatus.CREATED);
     }
 
-    // GET /api/tickets/event/{eventId}/available: API hiển thị danh sách vé còn chỗ tối ưu cho khách mua [cite: 84]
-    @GetMapping("/event/{eventId}/available")
-    public ResponseEntity<List<TicketSummaryInfo>> getAvailableTickets(@PathVariable Long eventId) {
-        List<TicketSummaryInfo> availableTickets = ticketService.getAvailableTicketsByEvent(eventId);
-        return ResponseEntity.ok(availableTickets);
+    // 2. GET /api/events/{eventId}/tickets: Lấy toàn bộ hạng vé (Hết vé vẫn hiển thị, <5% báo true)
+    @GetMapping
+    public ResponseEntity<List<TicketSummaryInfo>> getTicketsByEvent(@PathVariable Long eventId) {
+        List<TicketSummaryInfo> tickets = ticketService.getTicketsByEvent(eventId);
+        return ResponseEntity.ok(tickets);
     }
 }

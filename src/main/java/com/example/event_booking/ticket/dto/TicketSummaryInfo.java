@@ -4,7 +4,11 @@ import java.math.BigDecimal;
 
 public interface TicketSummaryInfo {
     Long getId();
-    String getName();        // Hạng vé (Standard/VIP) 
-    BigDecimal getPrice();   // Giá vé 
-    int getAvailableQuantity(); // Số lượng vé còn lại tính từ DB (total - sold) 
+    String getName();        
+    BigDecimal getPrice();   
+    int getTotalQuantity();
+    int getSoldQuantity();
+    int getAvailableQuantity();
+    boolean getIsLowStock(); // Trả về true nếu số lượng vé còn lại <= 5% tổng số vé phát hành ban đầu
+    String getColorHex();    // Mã màu sắc đại diện hạng vé truyền xuống cho FE render
 }
